@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Am I Manic?</title>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+
+        div[id$="-screen"] {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 { font-size: 2.5rem; margin-bottom: 10px; color: #2c3e50; }
+        h2 { font-size: 1.6rem; margin-bottom: 30px; line-height: 1.4; }
+        p { font-size: 1.1rem; margin-bottom: 20px; line-height: 1.5; color: #555; }
+
+        button {
+            width: 100%;
+            padding: 20px;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); 
+            transition: transform 0.1s;
+        }
+
+        button:active { transform: scale(0.96); }
+        
+        .btn-start { background-color: #3498db; }
+        .btn-yes { background-color: #e74c3c; } /* Red */
+        .btn-notsure { background-color: #f39c12; } /* Orange */
+        .btn-no { background-color: #2ecc71; } /* Green */
+        .btn-reset { background-color: #7f8c8d; margin-top: 20px;} /* Gray */
+
+        .loved-ones-note {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+            font-size: 1rem;
+            border: 1px solid #ffeeba;
+        }
+
+        small { font-size: 0.9rem; color: #888; display: block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h1>Am I Manic?</h1>
+        <p>A quick self-reflection tool to check your current energy levels.</p>
+        <button class="btn-start" onclick="startQuiz()">Start Check-In</button>
+        <p><small>Disclaimer: This is a personal reflection tool, not medical advice.</small></p>
+    </div>
+
+    <div id="quiz-screen" style="display: none;">
+        <p>Question <span id="q-number">1</span> of 15</p>
+        <h2 id="question-text">Question goes here</h2>
+        
+        <button class="btn-yes" onclick="answerQuestion(1)">Yes</button>
+        <button class="btn-notsure" onclick="answerQuestion(0.5)">Not Sure</button>
+        <button class="btn-no" onclick="answerQuestion(0)">No</button>
+    </div>
+
+    <div id="result-screen" style="display: none;">
+        <h2>Your Score: <span id="final-score">0</span> / 15</h2>
+        
+        <div id="result-message"></div>
+
+        <div class="loved-ones-note">
+            <strong>Self-Reflection:</strong> If loved ones have been telling you you're manic, and you scored a 6 or higher on this check-in, take a moment to reflect and decide if you need to take action to bring your energy down.
+        </div>
+
+        <button class="btn-reset" onclick="location.reload()">Start Over</button>
+    </div>
+
+    <script>
+        const questions = [
+            { text: "Are you sleeping significantly less than usual (e.g., under 5 hours) but still waking up feeling fully rested and energized?" },
+            { text: "Do you feel physically unable to sit still, like a motor is running constantly inside you?" },
+            { text: "Do you feel unusually 'high', euphoric, or on top of the world for no specific reason?" },
+            { text: "Are you finding yourself easily frustrated, unusually impatient, or snapping at people over minor things?" },
+            { text: "Have friends, family, or coworkers mentioned that you are talking much faster, louder, or more erratically than usual?" },
+            { text: "Do your thoughts feel like they are racing so fast that you can barely keep track of them?" },
+            { text: "Are you finding it impossible to stay on one task because every new idea or distraction feels urgently important?" },
+            { text: "Are you suddenly starting multiple new projects or feeling driven to do things way outside your normal routine?" },
+            { text: "Do you feel like you have special talents, powers, or profound insights that others simply don't understand right now?" },
+            { text: "Are you suddenly making, or obsessively planning, massive life changes on a whim?" },
+            { text: "Are you feeling the urge to spend money recklessly, or have you recently made significant purchases you wouldn't normally make?" },
+            { text: "Is your sexual drive, energy, or behavior noticeably higher, more intense, or riskier than your typical baseline?" },
+            { text: "Are you unusually more social, excessively outgoing, or prone to calling/texting people late at night?" },
+            { text: "Are you driving faster, ignoring safety rules, or taking physical risks you normally wouldn't?" },
+            { text: "Are you drinking more alcohol or using substances more than usual to either 'keep the high going' or try to force yourself to calm down?" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function startQuiz() {
+            document.getElementById("start-screen").style.display = "none";
+            document.getElementById("quiz-screen").style.display = "block";
+            showQuestion();
+        }
+
+        function showQuestion() {
+            document.getElementById("q-number").innerText = currentQuestionIndex + 1;
+            document.getElementById("question-text").innerText = questions[currentQuestionIndex].text;
+        }
+
+        function answerQuestion(points) {
+            score += points;
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById("quiz-screen").style.display = "none";
+            document.getElementById("result-screen").style.display = "block";
+            document.getElementById("final-score").innerText = score;
+            
+            const resultMessageDiv = document.getElementById("result-message");
+            
+            // Tiered logic based on score out of 15
+            if (score >= 9) {
+                resultMessageDiv.innerHTML = "<p>Your score is heavily elevated. It is highly recommended to pause, review your coping resources, and reach out to your support system or doctor.</p>";
+            } else if (score >= 6) {
+                resultMessageDiv.innerHTML = "<p>Your score is elevated, indicating potential hypomanic warning signs. Keep a close eye on your sleep, impulses, and daily routines.</p>";
+            } else {
+                resultMessageDiv.innerHTML = "<p>Your score suggests you are near your baseline. Continue monitoring your energy levels and stick to your healthy habits.</p>";
+            }
+        }
+    </script>
+</body>
+</html>
